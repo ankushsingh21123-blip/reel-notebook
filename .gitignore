@@ -1,0 +1,20 @@
+# Allow only source, docs and the synthetic examples by default.
+*
+!/.github/
+!/.github/workflows/
+!/.github/workflows/check.yml
+!/.gitignore
+!/README.md
+!/LICENSE
+!/SKILL.md
+!/agents/
+!/agents/openai.yaml
+!/requirements*.txt
+!/scripts/
+!/scripts/*.py
+!/tests/
+!/tests/test_*.py
+!/examples/
+!/examples/notes.json
+!/examples/saves.json
+!/examples/preview.png

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Reel Notebook"
+  short_description: "Build an offline PDF index of saved Instagram links"
+  default_prompt: "Use $reel-notebook to turn my Instagram saves into a searchable PDF and flag links I should check."
