@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Make a searchable PDF of your saved Instagram links offline. Try a fictional example and follow the local Python guide.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Reel Notebook · An offline guide to your Instagram saves</title>
+  <link rel="icon" type="image/svg+xml" href="book.svg">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="brand">
+      <svg width="28" height="32" viewBox="0 0 28 32" fill="none" aria-hidden="true">
+        <path d="M1 2h26v28H1z" fill="#07534f"/>
+        <path d="M6 2v28" stroke="#fbf8ee" stroke-width="1.5"/>
+        <path d="M14 2h8v16l-4-3-4 3z" fill="#f8c675"/>
+      </svg>
+      Reel Notebook
+    </div>
+    <nav aria-label="Main">
+      <a href="#guide">Guide</a>
+      <a href="https://github.com/ankushsingh21123-blip/reel-notebook">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <p class="label">An offline field guide</p>
+        <h1 id="title">Your saves,<br><em>on paper.</em></h1>
+        <p class="lead">Turn saved Instagram links into a searchable PDF. Find a creator, revisit a reel or jot down an idea worth keeping.</p>
+        <div class="actions">
+          <a class="primary" href="sample.pdf" download="reel-notebook-sample.pdf">Download sample <span aria-hidden="true">↓</span></a>
+          <a href="#guide">Make your own</a>
+        </div>
+        <p class="small">1-page PDF · 4 KB · Fictional examples</p>
+      </div>
+      <figure>
+        <div class="mat">
+          <div class="paper">
+            <img src="sample.png" width="637" height="900" alt="A sample index with six entries, green links, dates and notes labeled by what the reader reviewed.">
+          </div>
+        </div>
+        <figcaption>8 rows &nbsp; / &nbsp; 6 unique links &nbsp; / &nbsp; 1 repeat &nbsp; / &nbsp; 1 rejected</figcaption>
+      </figure>
+    </section>
+
+    <section id="guide" aria-labelledby="make">
+      <div>
+        <p class="label">The local workflow</p>
+        <h2 id="make">Make your own</h2>
+        <p>Your files stay on your computer. This page accepts no uploads. Once installed, Reel Notebook runs offline without an Instagram account.</p>
+      </div>
+      <ol>
+        <li>
+          <h3>Install the tool</h3>
+          <p>Get the <a href="https://github.com/ankushsingh21123-blip/reel-notebook">source on GitHub</a> and open a terminal in the project folder. Use Python 3.11 or later in a fresh virtual environment.</p>
+          <pre><code>python -m pip install -r requirements.txt</code></pre>
+        </li>
+        <li>
+          <h3>Try the sample</h3>
+          <p>Generate the page shown above. Open <code>demo/index.pdf</code> and search for <strong>sketch</strong>. The links are fictional.</p>
+          <pre><code>python scripts/reel_notebook.py examples/saves.json --notes examples/notes.json --out demo</code></pre>
+        </li>
+        <li>
+          <h3>Index your links</h3>
+          <p>Use <code>saved_posts.json</code> from your extracted Instagram export. You can also use a UTF-8 text file with one direct reel or post link per line.</p>
+          <pre><code>python scripts/reel_notebook.py saved_posts.json --out review</code></pre>
+          <p>Open <code>review/index.pdf</code>. Check <code>ledger.json</code> for repeated and rejected rows. Choose a fresh output folder for each run.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="more" aria-labelledby="more">
+      <h2 id="more">Field notes</h2>
+      <div>
+        <details>
+          <summary>How do I add notes?</summary>
+          <p>Edit <code>review/notes.json</code> after you check a post. Write a short note using up to 100 printable ASCII characters. Set the evidence label to match what you reviewed. The tool reads metadata only.</p>
+          <pre><code>python scripts/reel_notebook.py saved_posts.json --notes review/notes.json --out annotated</code></pre>
+        </details>
+        <details>
+          <summary>Can I share the PDF?</summary>
+          <p>Use <code>--links-only</code> to omit creator names, dates and notes. Check that you want to share each link and the overall counts. Keep both JSON outputs private.</p>
+          <pre><code>python scripts/reel_notebook.py saved_posts.json --links-only --out handout</code></pre>
+        </details>
+        <details>
+          <summary>Why was a row rejected?</summary>
+          <p>Find its source number, row and reason in <code>ledger.json</code>. Source numbers follow file order. For each link, use a direct Instagram URL with <code>/reel/</code>, <code>/reels/</code>, <code>/p/</code> or <code>/tv/</code>. Opening a link contacts Instagram. Posts can become unavailable.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span>Reel Notebook · MIT license</span>
+    <a href="#main">Back to top <span aria-hidden="true">↑</span></a>
+  </footer>
+</body>
+</html>

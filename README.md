@@ -6,6 +6,8 @@ Runs locally with Python and ReportLab. Generation needs no account, API key, se
 
 ![Synthetic reading list with six searchable entries and evidence labels](examples/preview.png)
 
+[Read the illustrated guide and download the sample PDF](https://ankushsingh21123-blip.github.io/reel-notebook/)
+
 ## Try a sample
 
 Use Python 3.11 or later. In a fresh virtual environment, run these commands from the repository root.
