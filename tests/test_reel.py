@@ -97,6 +97,51 @@ class TestNotebook(unittest.TestCase):
             build([SAMPLE], self.out, self.write("in.json", '{"absent": {}}'))
         self.assertFalse(self.out.exists())
 
+    def test_compare_exports(self):
+        prior = self.root/"first"
+        build([SAMPLE], prior, NOTES)
+        original = (prior/"notes.json").read_bytes()
+        newer = self.write("latest.txt", "\n".join([
+            "https://instagram.com/reel/DEMO_sketch01/",
+            "https://instagram.com/p/NewCase/",
+            "https://instagram.com/p/NewCase/?tag=private",
+        ]))
+        proc = subprocess.run([sys.executable, str(ROOT/"scripts/reel_notebook.py"),
+                               str(newer), "--previous", str(prior), "--out", str(self.out)],
+                              capture_output=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        changes = json.loads((self.out/"changes.json").read_text())
+        self.assertEqual(changes["new"], ["NewCase"])
+        self.assertEqual(changes["retained"], ["DEMO_sketch01"])
+        self.assertEqual(len(changes["absent"]), 5)
+        self.assertEqual(original, (prior/"notes.json").read_bytes())
+        self.assertNotIn("tag=private", (self.out/"changes.json").read_text())
+        self.assertIn("two-point", self.read_pdf()[1])
+        self.assertNotIn("flour", self.read_pdf()[1])
+        self.assertIn("NEW", self.read_pdf()[1])
+        self.assertEqual(len(self.read_pdf()[2]), 2)
+
+    def test_compare_invalid_ledger_writes_nothing(self):
+        self.write("ledger.json", '{"items":{"bad/code":{}}}')
+        self.write("notes.json", '{}')
+        with self.assertRaises(ValueError):
+            build([SAMPLE], self.out, previous=self.root)
+        self.assertFalse(self.out.exists())
+
+    def test_compare_keeps_default_notes_check_and_privacy(self):
+        with self.assertRaises(ValueError):
+            build([SAMPLE], self.out, links_only=True, previous=self.root)
+        with self.assertRaises(ValueError):
+            build([SAMPLE], self.out, NOTES, previous=self.root)
+        self.assertFalse(self.out.exists())
+
+    def test_duplicate_notes_do_not_silently_replace_each_other(self):
+        entry = '{"basis":"visuals","note":"First"}'
+        notes = self.write("notes.json", '{"DEMO_sketch01":' + entry + ',"DEMO_sketch01":' + entry + '}')
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            build([SAMPLE], self.out, notes)
+        self.assertFalse(self.out.exists())
+
     def test_no_supported_rows(self):
         path = self.write("input.txt", "private-data?key=1234")
         proc = subprocess.run([sys.executable, str(ROOT/"scripts/reel_notebook.py"),

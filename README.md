@@ -35,6 +35,18 @@ python scripts/reel_notebook.py saved_posts.json more.txt --out review
 
 The source number is the position of each file on the command line. Rows are numbered from one. Blank text lines are ignored but line numbers are preserved. Rejected rows have no raw URL in the ledger. Reconcile totals by adding unique links, repeated entries and rejected rows. Exit status 1 means no valid links were found. Status 2 indicates invalid arguments or input errors.
 
+### What changed since my last export?
+
+After creating `demo` above, compare it with a second fictional export.
+
+```sh
+python scripts/reel_notebook.py examples/later.txt --previous demo --out next-review
+```
+
+[Open the comparison PDF](docs/comparison.pdf). Three links carry their earlier notes and three have a **NEW** label. The private `changes.json` lists three groups of case-sensitive shortcodes. **New** and **retained** follow the new file's order. **Absent** follows the earlier file's order. Absence can mean that the export was incomplete.
+
+For your own files, point `--previous` at the earlier output folder containing both `ledger.json` and `notes.json`. Each comparison uses just that folder. Keep older folders to retain annotations for links that disappear. Choose one of `--previous`, `--notes` or `--links-only`. Duplicate keys in notes will stop the build so you can resolve them.
+
 ### Add notes after reviewing a post
 
 Edit a record in `review/notes.json`. Each note supports 1–100 printable ASCII characters using the built-in PDF fonts. Choose the evidence you actually checked from `unreviewed`, `caption`, `visuals`, `audio` or `audio + visuals`.

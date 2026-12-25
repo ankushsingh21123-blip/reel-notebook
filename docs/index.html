@@ -84,6 +84,13 @@
           <pre><code>python scripts/reel_notebook.py saved_posts.json --notes review/notes.json --out annotated</code></pre>
         </details>
         <details>
+          <summary>What changed since my last export?</summary>
+          <p>After making the demo, compare it with a second fictional list. Three links keep their annotations and three are marked NEW.</p>
+          <pre><code>python scripts/reel_notebook.py examples/later.txt --previous demo --out next-review</code></pre>
+          <p><a href="comparison.pdf" download="reel-comparison.pdf">Download the comparison PDF</a></p>
+          <p>Keep <code>changes.json</code> private. It lists new, retained and absent shortcodes. A link can be absent from a partial export. Keep your earlier folder to preserve its notes.</p>
+        </details>
+        <details>
           <summary>Can I share the PDF?</summary>
           <p>Use <code>--links-only</code> to omit creator names, dates and notes. Check that you want to share each link and the overall counts. Keep both JSON outputs private.</p>
           <pre><code>python scripts/reel_notebook.py saved_posts.json --links-only --out handout</code></pre>

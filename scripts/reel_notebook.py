@@ -107,10 +107,37 @@ def collect(paths):
             "items": items, "rejected": errors}
 
 
+def unique_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate key in the previous ledger or notes")
+        result[key] = value
+    return result
+
+
+def compare(previous, items):
+    ledger = json.loads((previous/"ledger.json").read_text(encoding="utf-8-sig"),
+                        object_pairs_hook=unique_fields)
+    old = ledger.get("items") if isinstance(ledger, dict) else None
+    if not isinstance(old, dict):
+        raise ValueError("expected items in the previous ledger")
+    for code, item in old.items():
+        if not isinstance(item, dict) or parse_url(item.get("url"))[1] != code:
+            raise ValueError("invalid link in the previous ledger")
+    prior = load_notes(previous/"notes.json", old)
+    changes = {
+        "new": [key for key in items if key not in old],
+        "retained": [key for key in items if key in old],
+        "absent": [key for key in old if key not in items],
+    }
+    return {key: prior[key] for key in changes["retained"] if key in prior}, changes
+
+
 def load_notes(path, items):
     if not path:
         return {}
-    notes = json.loads(path.read_text(encoding="utf-8-sig"))
+    notes = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_fields)
     if not isinstance(notes, dict):
         raise ValueError("notes must be keyed by shortcode")
     for key, value in notes.items():
@@ -126,7 +153,7 @@ def load_notes(path, items):
     return notes
 
 
-def render(report, notes, target, links_only=False):
+def render(report, notes, target, links_only=False, new_codes=frozenset()):
     width, height = A4
     pdf = Canvas(str(target), pagesize=A4, invariant=1)
     pdf.setTitle("Reel Notebook")
@@ -164,6 +191,8 @@ def render(report, notes, target, links_only=False):
             y = 178 + idx*100
             url = item["url"]
             text(42, y, f"{start + idx + 1:03}", 10, "Courier", slate)
+            if code in new_codes and not links_only:
+                text(42, y+22, "NEW", 8, "Helvetica-Bold", mint)
             title = ROUTES[url.split("/")[3]]
             meta = []
             if not links_only:
@@ -198,11 +227,19 @@ def render(report, notes, target, links_only=False):
     pdf.save()
 
 
-def build(paths, out, notes_path=None, links_only=False):
+def build(paths, out, notes_path=None, links_only=False, previous=None):
+    if previous is not None and (notes_path is not None or links_only):
+        raise ValueError("use --previous on its own, without --notes or --links-only")
     report = collect(paths)
-    notes = load_notes(notes_path, report["items"])
+    changes = None
+    if previous is not None:
+        notes, changes = compare(previous, report["items"])
+    else:
+        notes = load_notes(notes_path, report["items"])
     out.mkdir(parents=True, exist_ok=False)
-    render(report, notes, out/"index.pdf", links_only)
+    render(report, notes, out/"index.pdf", links_only, set(changes["new"]) if changes else set())
+    if changes:
+        (out/"changes.json").write_text(json.dumps(changes, indent=2) + "\n", encoding="utf-8")
     for name, data in [("ledger.json", report), ("notes.json", {
         code: notes.get(code, BLANK) for code in report["items"]
     })]:
@@ -216,14 +253,17 @@ def main():
     parser.add_argument("--out", required=True, type=Path, help="a new output directory")
     options = parser.add_mutually_exclusive_group()
     options.add_argument("--notes", type=Path, help="notes.json from an earlier run")
+    options.add_argument("--previous", type=Path, help="compare with an earlier output folder and keep matching notes")
     options.add_argument("--links-only", action="store_true", help="omit personal metadata in PDF")
     args = parser.parse_args()
     try:
-        report = build(args.inputs, args.out, args.notes, args.links_only)
+        report = build(args.inputs, args.out, args.notes, args.links_only, args.previous)
     except (ValueError, OSError, RecursionError) as exc:
         parser.error(str(exc))
     print(f'{len(report["items"])} unique, {report["duplicates"]} repeated, '
           f'{len(report["rejected"])} rejected. Keep ledger.json and notes.json private.')
+    if args.previous:
+        print("See changes.json for new, retained and absent shortcodes. Keep this file private too.")
     return 0 if report["items"] else 1
 
 
